@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Pre-commit hook for the LLM Wiki.
+#
+# Enforces two invariants:
+#   1. raw/ is immutable — no commit may modify, delete, or rename a file
+#      already tracked under raw/. Adding NEW files to raw/ is fine.
+#   2. The deterministic linter must pass (exit 0) on the staged tree.
+#
+# Install:
+#     git config core.hooksPath .githooks
+#
+# Bypass (don't, unless you know what you're doing):
+#     git commit --no-verify
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+# --- 1. raw/ immutability ---
+changed=$(git diff --cached --name-status | awk '$2 ~ /^raw\// { print $0 }')
+
+violations=""
+while IFS= read -r line; do
+  [[ -z "$line" ]] && continue
+  status=$(echo "$line" | awk '{print $1}')
+  path=$(echo "$line" | awk '{print $2}')
+  case "$status" in
+    A) ;;                                    # add → allowed
+    M|D|R*|C*) violations+="  $status  $path"$'\n' ;;
+    *) violations+="  $status  $path"$'\n' ;;
+  esac
+done <<< "$changed"
+
+if [[ -n "$violations" ]]; then
+  echo "pre-commit: raw/ is immutable. Disallowed changes:"
+  echo "$violations"
+  echo "If you need to correct raw data, add a superseding file instead."
+  exit 1
+fi
+
+# --- 2. linter must pass ---
+if [[ -x tools/lint.py ]]; then
+  if ! ./tools/lint.py --only schema,broken > /tmp/wiki-lint-precommit.log 2>&1; then
+    echo "pre-commit: linter found errors (schema or broken links). Report:"
+    cat /tmp/wiki-lint-precommit.log
+    echo
+    echo "Fix the errors or bypass with 'git commit --no-verify'."
+    exit 1
+  fi
+fi
+
+exit 0

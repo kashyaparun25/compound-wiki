@@ -1,0 +1,13 @@
+# Log
+
+Append-only. Each entry starts with `## [YYYY-MM-DD] {op} | {title}` so the log is grep-parseable:
+
+```
+grep "^## \[" log.md | tail -20
+```
+
+---
+
+## [2026-04-21] init | wiki scaffold created
+- schema: CLAUDE.md
+- layout: raw/, wiki/{sources,queries,.drafts}/, tools/

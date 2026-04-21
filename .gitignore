@@ -1,0 +1,71 @@
+# ================================================================
+# LLM Wiki .gitignore
+#
+# What gets committed:
+#   - the scaffold: CLAUDE.md, README.md, Makefile, .githooks/
+#   - tools/:       graph.py, lint.py, search.sh
+#   - skills/:      ingest.md, query.md, lint.md
+#   - eval/README.md, eval/.gitkeep markers
+#   - wiki/*.template files (clean scaffold versions of index/log)
+#
+# What STAYS LOCAL (never pushed to GitHub):
+#   - raw/:         your source documents
+#   - wiki/*.md:    all user-generated pages (concepts, entities, the
+#                   live index.md and log.md)
+#   - wiki/sources/, wiki/queries/, wiki/.drafts/
+#   - wiki/.graph.json, wiki/.lint-*.md
+#   - eval/cases/*.yaml, eval/runs/*.md
+#   - .local/:      backups and anything else you want private
+#
+# First-time setup on a fresh clone:
+#   make init-content   # copies *.template -> real files
+# ================================================================
+
+# --- raw sources: never commit ---
+raw/*
+!raw/.gitkeep
+!raw/assets/
+raw/assets/*
+!raw/assets/.gitkeep
+
+# --- generated/private wiki content ---
+# Ignore every .md at the wiki root (user-created pages + live index/log).
+# Templates are committed; the real files are restored via `make init-content`.
+wiki/*.md
+!wiki/*.md.template
+
+# Subdirs inside wiki/ — everything is yours, not the repo's.
+wiki/sources/*
+!wiki/sources/.gitkeep
+wiki/queries/*
+!wiki/queries/.gitkeep
+wiki/.drafts/*
+!wiki/.drafts/.gitkeep
+
+# Auto-split index when the wiki grows past 300 lines
+wiki/index/
+
+# Generated artifacts
+wiki/.graph.json
+wiki/.lint-*.md
+
+# --- eval: cases and runs may contain private data ---
+eval/cases/*
+!eval/cases/.gitkeep
+eval/runs/*
+!eval/runs/.gitkeep
+
+# --- local scratch / backups ---
+.local/
+
+# --- OS noise ---
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+
+# --- Obsidian vault state is personal ---
+.obsidian/
